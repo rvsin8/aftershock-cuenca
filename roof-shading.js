@@ -1,0 +1,95 @@
+import * as T from 'three'
+
+// Sun visibility for the static roof sub-assembly. The image is an
+// orthographic depth buffer in ground coordinates, oriented along the same
+// key as the baked city. It never changes after the first roof frame. A
+// byte per point gives about 14 cm of vertical discrimination and there
+// is no recurring light camera or shadow-casting pass.
+export function daylight(root,skin,compact=false){
+ const dx=80/104,dd=57/104
+ // The compact board keeps the same world-space footprint while using
+ // a quarter of the shadow storage (1024 by 1440, within WebGL2 limits).
+ const density=compact?12:24,originX=64,originD=10
+ const w=compact?1024:2048,h=compact?1440:2880
+ const pixels=new Uint8Array(w*h)
+ for(const obj of root.children){
+    if(!obj.isMesh||obj.material!==skin.solid)continue
+    const geo=obj.geometry
+    const v=geo.attributes.position.array,ix=geo.index.array
+    for(let i=0;i<ix.length;i+=3){
+       const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3
+       const y=v[a+1],yb=v[b+1],yc=v[c+1]
+       const x=density*(originX+v[a]+y*dx)-.5
+       const z=density*(originD-v[a+2]+y*dd)-.5
+       const X=density*(originX+v[b]+yb*dx)-.5
+       const Z=density*(originD-v[b+2]+yb*dd)-.5
+       const u=density*(originX+v[c]+yc*dx)-.5
+       const v0=density*(originD-v[c+2]+yc*dd)-.5
+       const i0=Math.max(0,Math.ceil(Math.min(x,X,u))),i1=Math.min(w-1,Math.floor(Math.max(x,X,u)))
+       const j0=Math.max(0,Math.ceil(Math.min(z,Z,v0))),j1=Math.min(h-1,Math.floor(Math.max(z,Z,v0)))
+       if(i0>i1||j0>j1)continue
+       const A=X-x,B=u-x,C=Z-z,D=v0-z
+       const det=A*D-B*C
+       if(Math.abs(det)<.00001)continue
+       const di=D/det,dj=-C/det
+       // The projected bounds of a 15 m scaffold leg can exceed the
+       // covered area by two orders of magnitude. Clip long scanlines by
+       // the three barycentric half-planes before sampling their pixels.
+       const end=i1-i0
+       const trim=end>20&&end*(j1-j0)>Math.abs(det)*2.2
+       const dc=-di-dj
+       for(let k=j0;k<=j1;k++){
+          let m=((i0-x)*D-(k-z)*B)/det,n=((k-z)*A-(i0-x)*C)/det
+          let lo=0,hi=end
+          if(trim){
+             if(di>0)lo=Math.max(lo,-m/di)
+             if(di<0)hi=Math.min(hi,-m/di)
+             if(dj>0)lo=Math.max(lo,-n/dj)
+             if(dj<0)hi=Math.min(hi,-n/dj)
+             if(dc>0)lo=Math.max(lo,(m+n-1)/dc)
+             if(dc<0)hi=Math.min(hi,(m+n-1)/dc)
+             lo=Math.floor(lo);hi=Math.ceil(hi)
+             m+=lo*di;n+=lo*dj
+          }
+          for(let j=i0+lo;j<=i0+hi;j++,m+=di,n+=dj){
+             if(m<0||n<0||m+n>1)continue
+             const height=(y+(yb-y)*m+(yc-y)*n)*7+.5|0,at=j+k*w
+             if(height>pixels[at])pixels[at]=height
+          }
+       }
+    }
+ }
+ const tex=new T.DataTexture(pixels,w,h,T.RedFormat)
+ tex.needsUpdate=true
+ skin.solid.onBeforeCompile=shader=>{
+    shader.uniforms.scaffoldSun={value:tex}
+    shader.uniforms.scaffoldDensity={value:density}
+    shader.vertexShader='uniform float scaffoldDensity; varying vec3 vScaffoldSun;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+       #include <project_vertex>
+       vec3 onDeck=(modelMatrix*vec4(transformed,1.)).xyz;
+       vec2 lightXY=vec2(onDeck.x,-onDeck.z)+vec2(80.,57.)*onDeck.y/104.;
+       vScaffoldSun=vec3((lightXY+vec2(64.,10.))*scaffoldDensity,onDeck.y*7.);
+    `)
+    shader.fragmentShader=`
+       uniform sampler2D scaffoldSun;
+       varying vec3 vScaffoldSun;
+       float deckLight(ivec2 pt,float height){
+         float occluder=texelFetch(scaffoldSun,pt,0).r*255.;
+         return smoothstep(.72,1.62,occluder-height);
+       }
+    `+shader.fragmentShader.replace('#include <aomap_fragment>',`
+       #include <aomap_fragment>
+       vec2 cell=vScaffoldSun.xy-.5;
+       ivec2 here=ivec2(floor(cell));
+       vec2 a=fract(cell);
+       float dep=vScaffoldSun.z;
+       float near=mix(deckLight(here,dep),deckLight(here+ivec2(1,0),dep),a.x);
+       float away=mix(deckLight(here+ivec2(0,1),dep),deckLight(here+ivec2(1,1),dep),a.x);
+       float occlusion=mix(near,away,a.y);
+       float coverage=max(fwidth(cell.x),fwidth(cell.y));
+       occlusion*=1.-smoothstep(2.,9.,coverage);
+       reflectedLight.directDiffuse*=1.-.884*occlusion;
+       reflectedLight.indirectDiffuse*=mix(vec3(1),vec3(.83,.87,.963),occlusion);
+    `)
+ }
+}

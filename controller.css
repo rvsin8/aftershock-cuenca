@@ -1,0 +1,49 @@
+/* Reveal shortcuts only when a gamepad is in use. Most prompts take
+   the space of an existing pictogram, keeping button positions stable. */
+.pad :is(#quickWatch,#watch,#travel,#birdVisit,#visitPlace,#retake) {--cue:"Y"}
+.pad :is(#trace,#birdTrail,#viewMap,#practice,#downloadShot,#camReset) {--cue:"X"}
+.pad :is(#closeCam,#loadCancel,.shell>header .back) {--cue:"B"}
+.pad :is(#toJournal,#birdBook,#camTime) {--cue:"RS"}
+.pad :is(#camGrid,#kite) {--cue:"LS"}
+.pad :is(#lookPrev,#levelBack) {--cue:"LB"}
+.pad :is(#lookMore,#levelNext) {--cue:"RB"}
+.pad :is(#howto,#listMap) {--cue:"View"}
+.pad #start {--cue:"Start"}
+.pad :is(#start,#howto,#listMap,#quickWatch,#watch,#travel,#visitPlace,#birdVisit,
+   #trace,#viewMap,#birdTrail,#practice,#downloadShot,#retake,#closeCam,#loadCancel,
+   .shell>header .back,#toJournal,#birdBook,#kite,#levelBack,#levelNext,
+   #lookPrev,#lookMore,.camTools .tool)::after {
+ content:var(--cue);order:-1;display:inline-grid;place-content:center;
+ box-sizing:border-box;min-width:1.57em;height:1.57em;border-radius:100px;
+ letter-spacing:.01em;font:1em/1 Strong,sans-serif;border:1px solid;
+ padding:0 .14em;flex:none
+}
+.pad :is(#quickWatch i,#watch svg,#travel svg,#visitPlace svg,#birdVisit svg,#trace svg,
+   #viewMap svg,#birdTrail svg,#practice svg,#downloadShot svg,#retake svg,#closeCam svg,
+   #loadCancel svg,.shell>header .back svg,#toJournal svg,#listMap svg,#howto svg,
+   #levelBack svg,#levelNext svg,#lookPrev svg,#lookMore svg){display:none}
+.pad :is(#start,#howto,#listMap)::after {border-radius:.27em;font-size:.75em;letter-spacing:.04em;padding:0 .43em}
+.pad :is(#levelBack,#levelNext,#lookPrev,#lookMore)::after {font-size:.86em;border-radius:.35em;min-width:2em}
+.pad #start svg {display:none}
+.pad :is(.back,#loadCancel,#toJournal,#birdBook,#kite,#listMap,#howto,#practice,#downloadShot,#retake)::after {color:var(--bright)}
+.pad #quickWatch::after {font-size:1.08em;width:1.76em;height:1.76em}
+.pad .camTools button.tool {position:relative}
+.pad .camTools .tool::after {position:absolute;top:-.68em;right:-.55em;
+ font-size:.88em;background:var(--ink);color:var(--white);border-color:#fff9}
+.pad .camTools {gap:1.36em}
+.pad #birdBook::after {order:2}
+.pad .stations>.caps::before,.pad .stations>.caps::after {
+ content:"LB";font:.86em/1 Strong;border:1px solid;border-radius:.32em;letter-spacing:0;
+ padding:.14em .42em;display:inline-flex
+}
+.pad .stations>.caps::after {content:"RB"}
+@media (max-width:919px),(max-height:490px) {
+ .pad :is(#howto,#listMap,#start)::after {font-size:.68em}
+ .pad :is(#birdBook svg,#start svg) {display:none}
+ .pad .stations>.caps::before,.pad .stations>.caps::after {display:none}
+}
+@media (max-width:650px) {
+ .pad #birdBook::after {display:none}
+ .pad .camTools {gap:.75em}
+ .pad .camTools .tool::after {font-size:11px;right:-.3em}
+}
