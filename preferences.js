@@ -1,4 +1,4 @@
-const key='aftershock.demo.2.'
+const key='aftershock.lluvia.1.'
 const session=new Map()
 const storage={
  get(k,fallback){
@@ -20,7 +20,7 @@ export const keysOriginal={
  camera:'KeyP',map:'Tab',journal:'KeyJ',day:'KeyT',retry:'KeyR'
 }
 export const preset={
- lang:'en',music:68,effects:85,muted:false,quality:'balanced',edges:'auto',limit:0,scale:100,
+ lang:'en',storm:true,music:68,effects:85,muted:false,quality:'balanced',edges:'auto',limit:0,scale:100,
  sensitivity:100,invert:false,walkFov:71,shake:75,reduced:false,hints:true,
  pace:'standard',auto:false,haptics:true,challenge:0,clock:0,route:0,contrast:false,frameTime:false,
  keys:{...keysOriginal}

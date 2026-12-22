@@ -2,6 +2,7 @@ import * as T from 'three'
 import {duskSky} from './evening-sky.js'
 import {sunlightMap,shadowPass} from './evening-shadows.js'
 import {lightField,plazaField} from './evening-lights.js'
+import {weatherTime,wetCourse,wetFilm} from './roof-shading.js'
 
 // The shutters in the historic centre are part of three different atlases.
 // A luminous layer lives behind each glazed panel, separate from the stone,
@@ -214,6 +215,16 @@ const emit={
    float grazing=1.-max(0.,dot(normalize(vViewPosition),normal));
    vec3 surface=glaze*.032*grazing*grazing;
    vec4 fixture=texture2D(pavingLight,coord.xy);
+   vec2 film=vec2(.0);
+   if(stormTime>=0.){
+     film=filmAt(vCuenca.xz);
+     float wet=.35+.65*film.x;
+     float polish=.023+.252*grazing*grazing;
+     vec3 sky=vec3(.132,.461,.98)*polish;
+     vec3 lampGlow=glaze*(.149+.823*grazing*grazing);
+     surface+=wet*(sky+lampGlow+film.y*vec3(.048,.174,.279));
+     outgoingLight*=1.-.22*wet*smoothstep(.54,.92,vertexNormal.y);
+   }
    if(fixture.a>.003&&vertexNormal.y>.44){
      vec2 delta=(fixture.rg*255.-128.)*.1;
      vec3 direction=normalize(vec3(delta.x,fixture.b*8.-vCuenca.y,-delta.y));
@@ -223,6 +234,16 @@ const emit={
      float grain=dot(sampledDiffuseColor.rgb,vec3(.33,.51,.16));
      float smoothStone=.287+.75*smoothstep(.05,.489,grain);
      surface+=vec3(.236,.124,.049)*fixture.a*shine*smoothStone*(.59+grazing*grazing);
+     if(stormTime>=0.){
+       // Stretch each mapped lantern down its own sightline. Small changes
+       // in pavement roughness interrupt the glint across the mortar joints.
+       vec3 r=reflect(-view,vertexNormal);
+       float lateral=abs(r.x*direction.z-r.z*direction.x);
+       float along=smoothstep(.12,.78,dot(direction,r));
+       float tail=1.-smoothstep(.0,.136+.13*abs(r.y-direction.y),lateral);
+       float line=(tail*tail*along+.83*shine)*(.36+.64*film.x);
+       surface+=vec3(1.,.342,.087)*line*fixture.a*smoothStone*(1.23+film.y);
+     }
    }
    outgoingLight+=hourGain*volumeGain*surface*max(vertexNormal.y,0.);`,
  alley:`
@@ -301,7 +322,8 @@ function illuminate(m,hour,field,kind,variants){
    let actor='',also=''
    if(kind==='road'){
      shader.uniforms.pavingLight={value:field.specular}
-     also='uniform sampler2D pavingLight;\n'
+     also=wetFilm+'\nuniform sampler2D pavingLight;\n'
+     shader.uniforms.stormTime=hour.storm
    }
    if(kind==='tracery'){
      shader.uniforms.choirGlass={value:field.panes}
@@ -509,10 +531,25 @@ export function createEvening({scene,renderer,sky,set}){
  const hemi=scene.children.find(o=>o.isHemisphereLight)
  const sun=scene.children.find(o=>o.isDirectionalLight)
  const initial=[hemi.groundColor.clone(),sun.position.clone(),sun.color.clone()]
- const hour={value:0},solar={value:null,ready:{value:0}}
+ const hour={value:0,storm:weatherTime(scene)},solar={value:null,ready:{value:0}}
+ let treated=false
  let environment,lenses,active=false
  const update=p=>{
     const stage=p.sky===1||p.sky===2?p.sky:0
+    const rain=stage===2&&p.storm===true
+    hour.storm.value=rain?p.t:-1
+    if(rain&&!treated){
+       // The portable barriers are shared by every section, but unlike the
+       // street and nave they do not participate in the lamp volume.
+       const seen=new Set()
+       set.course.traverse(o=>{
+          const m=o.material
+          if(seen.has(m)||!(m?.isMeshLambertMaterial||m?.isMeshPhongMaterial))return
+          seen.add(m)
+          wetCourse(m,scene,true)
+       })
+       treated=true
+    }
     if(!stage&&!active)return
     if(stage&&!environment){
        lenses=duskSky(sky,hour)
@@ -520,7 +557,7 @@ export function createEvening({scene,renderer,sky,set}){
     }
     hour.value=stage
     const out=!!p.exterior
-    environment(stage,out)
+    environment(stage,out||(rain&&p.d>65))
     lenses(stage)
     active=!!stage
     if(!stage){
@@ -541,6 +578,16 @@ export function createEvening({scene,renderer,sky,set}){
     renderer.toneMappingExposure=gold?1.048:1.127
     scene.fog.color.setHex(gold?0xd49279:0x414b76)
     scene.fog.density=gold?.00421-.00127*a:.00513-.00245*a
+    if(rain){
+      hemi.color.setHex(0x71b0ed)
+      hemi.groundColor.setHex(0x8c6882)
+      hemi.intensity=.788-.183*a
+      sun.color.setHex(0x85d5ff)
+      sun.intensity=.569-.164*a
+      scene.fog.color.setHex(0x244679)
+      scene.fog.density=.0058+.00246*a
+      renderer.toneMappingExposure=1.218
+    }
  }
  update.ready=sunlightMap(solar)
  return update

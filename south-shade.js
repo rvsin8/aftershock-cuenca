@@ -3,6 +3,7 @@
 // All stationary triangles are visited once on first entering the course.
 import * as T from 'three'
 import {atlas} from './south-atlas.js'
+import {wetCourse} from './roof-shading.js'
 
 export function surfaces(compact){
   const {map,uv}=atlas(compact)
@@ -75,7 +76,7 @@ export function irradiance(casts,skin,compact){
       vec2 offset=fract(uvFlight);
       float f0=mix(projected(center,vField.z),projected(center+ivec2(1,0),vField.z),offset.x);
       float f1=mix(projected(center+ivec2(0,1),vField.z),projected(center+ivec2(1,1),vField.z),offset.x);
-      float castSun=1.-.94*mix(f0,f1,offset.y);
+      float castSun=1.-(stormTime>=0.?.24:.94)*mix(f0,f1,offset.y);
       vec3 fill=mix(vec3(.935,.963,1.015),vec3(1.17,1.19,1.26),smoothstep(0.,8.,vField.z));
       reflectedLight.indirectDiffuse*=fill;
       reflectedLight.directDiffuse*=castSun;
@@ -85,4 +86,5 @@ export function irradiance(casts,skin,compact){
         totalEmissiveRadiance+=diffuseColor.rgb*(-vTrim)*(.53+1.85*pulse);
       }`)
   }
+  wetCourse(skin.solid,casts[0])
 }

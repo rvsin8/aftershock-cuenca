@@ -17,7 +17,7 @@ export function duskSky(sky,mode){
  ridge.minFilter=ridge.magFilter=T.LinearFilter
  ridge.needsUpdate=true
  const skyMat=new T.ShaderMaterial({
-   uniforms:{panorama:{value:paper.map},ridge:{value:ridge},hour:mode,cirrus:{value:sky.userData.cirrus}},
+   uniforms:{panorama:{value:paper.map},ridge:{value:ridge},hour:mode,cirrus:{value:sky.userData.cirrus},stormTime:mode.storm||{value:-1}},
    side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,
    vertexShader:`
     varying vec3 localRay;
@@ -31,7 +31,7 @@ export function duskSky(sky,mode){
     varying vec3 localRay;
     varying vec2 album;
     uniform sampler2D panorama,ridge,cirrus;
-    uniform float hour;
+    uniform float hour,stormTime;
     ${panoramaCode}
     float skyLuma(vec3 c){return dot(c,vec3(.29,.6,.11));}
     vec3 hash(vec3 p){
@@ -134,6 +134,26 @@ export function duskSky(sky,mode){
        return c;
     }
 
+    // Cloud shadows and the underside of the rain deck drift over the
+    // same ridge and street lamps as blue hour. The lower layer moves faster.
+    vec3 overcast(vec3 ray,vec3 map,float land,float l){
+      vec2 p=ray.xz/(max(0.,ray.y)+.179);
+      vec2 drift=vec2(-.0037,.0014)*stormTime;
+      float cloud=texture2D(cirrus,p*vec2(.27,.39)+drift).r;
+      float lower=texture2D(cirrus,p*vec2(.73,.58)+.18*cloud+drift*1.8).r;
+      float bank=smoothstep(.25,.78,cloud*.71+lower*.29);
+      float wash=1.-smoothstep(.03,.54,ray.y);
+      float west=pow(max(.0,dot(ray,vec3(-.832,.315,.456))),6.);
+      vec3 moonLight=vec3(.064,.244,.511)*(.089+.76*west);
+      vec3 sky=vec3(.002,.006,.023)+moonLight*mix(.116,1.,bank);
+      sky+=vec3(.016,.054,.095)*wash*(.31+1.17*bank);
+      sky+=vec3(.194,.074,.157)*wash*wash*max(0.,ray.z)*(.21+cloud);
+      float homes=(1.-smoothstep(.022,.094,ray.y))*smoothstep(.16,.54,l);
+      vec3 mountain=vec3(.008,.024,.057)+map*vec3(.056,.084,.178);
+      mountain+=homes*vec3(.898,.318,.078);
+      return mix(sky,mountain,land);
+    }
+
     void main(){
       vec3 ray=normalize(localRay);
       float y=ray.y;
@@ -148,14 +168,16 @@ export function duskSky(sky,mode){
       float edge=smoothstep(.215,.947,map.r);
       vec3 color;
       float veil=0.;
-      if(y>.28){
+      if(y>.28&&stormTime<0.){
          vec2 p=ray.xz/(y+.19);
          vec2 uv=p*vec2(.213,.53);
          float body=texture2D(cirrus,uv).r;
          float thread=texture2D(cirrus,uv*2.17+body*.33).r;
          veil=smoothstep(.46,.844,body*.84+thread*.26)*smoothstep(.28,.718,y);
       }
-      if(hour<1.5){
+      if(stormTime>=0.){
+        color=overcast(ray,map,land,l);
+      }else if(hour<1.5){
         color=copper(map,a,y,l,edge,land);
         vec3 zenith=mix(vec3(.055,.154,.318),vec3(.018,.064,.155),smoothstep(.57,1.,y));
         color=mix(color,zenith,smoothstep(.494,.68,y));

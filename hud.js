@@ -115,7 +115,7 @@ export function hud(c,m,options={}){
      cut(x,y,247,62,ink,5)
      cut(x,y,4,31,gold,2.5);cut(x-1.25,y+31,4,15.5,'#4089ce',1.25);cut(x-2.5,y+46.5,4,15.5,'#ee5046',1.25)
      label('CUENCA    /    ECUADOR',x+22,y+20,20)
-     label(route===2?'CUENCA SUR    ·    18:15':route?'SANTA ANA    ·    15:42':'CATEDRAL NUEVA    ·    15:42',x+22,y+43,15,gold)
+     label(['CATEDRAL NUEVA','SANTA ANA','CUENCA SUR'][route]+'    ·    '+(prefs.storm?'20:42':route===2?'18:15':'15:42'),x+22,y+43,15,gold)
      c.restore()
    }
    if(!mobile&&time>=4.75){

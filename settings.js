@@ -56,6 +56,7 @@ export function configuration(a){
    const list={
     play:[
      ['lang',loc('Language','Idioma'),loc('Interface and in-game cues','Interfaz y avisos en el juego'),[['en','English'],['es','Español']]],
+     ['storm',loc('Rainy nights','Noches de lluvia'),loc('Night lighting and rain on all three escape routes.','Luz nocturna y lluvia en las tres rutas de escape.'),onoff],
      ['auto',loc('Auto-run','Carrera automática'),loc('Run without holding forward. Always on for touch.','Corre sin mantener pulsado. Siempre activo en pantalla táctil.'),onoff],
      ['hints',loc('Action prompts','Avisos de acción'),loc('Show timing cues in Guided and Standard.','Muestra cuándo saltar en Con ayuda y Normal.'),onoff],
      ['shake',loc('Camera shake','Sacudidas de cámara'),loc('Impact, aftershocks and head movement.','Impactos, réplicas y movimientos de cabeza.'),0,100,5,'%'],

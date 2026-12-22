@@ -1,0 +1,56 @@
+/* At street level, keep the center of the view clear of labels. */
+:is([data-mode=home],[data-weather=storm]:is([data-mode=missions],[data-mode=boot],[data-mode=settingsPage],[data-mode=guide])) #cover{
+  background-image:url(data:image/jpeg;base64,@@LOOKOUT@@);
+  background-position:50% 46%;background-size:cover;
+}
+#balconyView{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .5s}
+[data-mode=home] #balconyView.lit{opacity:1}
+[data-mode=home] #vignette{
+  background:linear-gradient(0deg,#020913fc 0,#03101c9c 14%,transparent 36%),
+  radial-gradient(ellipse at 5% 82%,#030b15ad,transparent 43%),linear-gradient(180deg,#070c1d4f,transparent 20%);
+}
+#home .mast{
+  top:auto;bottom:var(--bottom);transform:none;left:var(--pad);gap:0;
+}
+#home h1{width:clamp(162px,min(20.5vw,34vh),470px);margin:1.65vh 0 3.55vh;filter:drop-shadow(2px 4px 8px #02070bbb)}
+#home .citylabel{font-size:clamp(12px,min(1.08vw,2.1vh),29px);text-shadow:0 1px 4px #001}
+#home .signature{display:none}
+#home #menu{
+  flex-direction:row;align-items:center;gap:.74vw;min-width:0;width:auto;--row:clamp(42px,min(4.4vw,7.2vh),132px)
+}
+#home #menu button{
+  justify-content:center;font-size:clamp(15px,min(1.54vw,2.78vh),42px);letter-spacing:.062em;
+  padding:0 1.32em;gap:.65em
+}
+#home #menu .tail{display:none}
+#home #quickWatch{left:auto;right:var(--pad);height:clamp(42px,min(4.4vw,7.2vh),132px)}
+#home #menu button:not(.chosen){text-shadow:0 2px 5px #000}
+#home #menu button.chosen{filter:drop-shadow(0 2px 14px #ffc24526)}
+[data-mode=home] #utilities{background:#060f19c7}
+.balcony #home,.balcony #utilities,.balcony #vignette,.balcony #shortcuts,.balcony #loadingLine{visibility:hidden;opacity:0}
+.balcony #balconyView{pointer-events:auto;cursor:zoom-out}
+.balcony #game{cursor:zoom-out}
+@media (max-height:530px) and (min-aspect-ratio:7/6){
+ #home h1{width:min(20.5vw,32vh);margin:1.7vh 0 3.3vh}
+ #home .citylabel{font-size:clamp(10px,2.62vh,14px)}
+ #home #menu button{font-size:clamp(12px,min(1.74vw,3.59vh),17px);padding:0 1em}
+ #home #menu{--row:clamp(34px,8.2vh,43px)}
+ #home #quickWatch{height:clamp(34px,8.2vh,43px);letter-spacing:.09em}
+}
+@media (max-aspect-ratio:7/6),(max-width:720px){
+ [data-mode=home] #vignette{background:linear-gradient(0deg,#030b15 0%,#03101ca8 33%,transparent 66%)}
+ #home .mast{bottom:calc(var(--bottom) + 3.5em)}
+ #home #menu{align-items:flex-start;flex-direction:column;gap:1px;width:clamp(192px,60vw,264px);--row:min(5.9vh,55px)}
+ #home #menu button{justify-content:flex-start;font-size:clamp(15px,2.36vh,23px);padding:0 1em;width:100%}
+ #home #quickWatch{height:2.3em;right:auto;left:var(--pad);font-size:clamp(12px,1.85vh,18px)}
+ #home h1{width:min(47vw,24vh);margin:1.35vh 0 2.12vh}
+}
+@media (max-width:720px) and (min-aspect-ratio:7/6){
+ #home .mast{bottom:var(--bottom)}
+ #home #menu{flex-direction:row;width:auto;--row:clamp(30px,9vh,42px)}
+ #home #menu button{padding:0 .74em;width:auto;font-size:clamp(11px,2.45vw,16px)}
+ #home #menu button svg{display:none}
+ #home #quickWatch{left:auto;right:var(--pad);bottom:21vh}
+ #home h1{width:min(26vw,34vh)}
+}
+@media (prefers-reduced-motion:reduce){#balconyView{transition:none}}

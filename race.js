@@ -177,6 +177,7 @@ export class Race {
  eventList(){const result=this.events;this.events=[];return result}
  pose(prefs,aspect=16/9){
    const p=this.m.pose(prefs.reduced?0:prefs.shake/100)
+   if(prefs.storm){p.storm=true;p.sky=2;p.softRain=!!prefs.reduced}
    p.landing=this.m.landing
    // A vertical phone still needs a clear view of the side lanes.
    if(aspect<1.22)p.fov+=clamp(1.22-aspect)*22

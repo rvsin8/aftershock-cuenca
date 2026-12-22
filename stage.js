@@ -1,5 +1,6 @@
 // Each optional layer is constructed on first use. Original static geometry and its
 // baked UV seams remain valid, including the separate course shadow masks.
+import {squall} from './storm/squall.js'
 import {packGeometry} from './cull-pack.js'
 import {optimize} from './cull.js'
 import {createHummingbirds} from './hummingbirds.js'
@@ -58,7 +59,7 @@ export function additions(parts, {compact=false, optimizeScene=true}={}){
   if(optimizeScene)packGeometry(set)
   const occlusion=optimizeScene?optimize(set,scene,renderer):null
   const evening=createEvening(parts)
-  let life,birds,route,south,walk,lastZone=''
+  let rain,life,birds,route,south,walk,lastZone=''
   const update=p=>{
      if(p.walk){
        life??=createLife(scene)
@@ -73,6 +74,8 @@ export function additions(parts, {compact=false, optimizeScene=true}={}){
      route?.(p)
      south?.(p)
      evening(p)
+     if(p.storm)rain??=squall(scene,compact||fast)
+     rain?.(p)
      if(budget||fast){
        const zone=(p.south?'s':p.francisco?'f':p.roof?'r':p.walk?'w':p.inspection?'i':'e')+Math.floor(p.x/8)+','+Math.floor(p.d/8)
        if(lastZone!==zone){lastZone=zone;reduce()}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#11181c">
-<title>AFTERSHOCK · Cuenca, Ecuador · Demo</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath fill=%22%230a1c21%22 d=%22M0 0H40V40H0Z%22/%3E%3Cpath fill=%22%23ffb739%22 d=%22M3 36L16 4H30L35 36H24L23 28H16L13 36ZM18 22H23L22 11Z%22/%3E%3C/svg%3E">
+<title>AFTERSHOCK · Cuenca, Ecuador · Bajo la lluvia</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath fill=%22%230a1c21%22 d=%22M0 0H40V40H0Z%22/%3E%3Cpath fill=%22%23ffb739%22 d=%22M3 36L16 4H30L35 36H24L23 28H16L13 36ZM18 22H23L22 11Z%22/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Barlow;src:url(data:font/woff2;base64,@@Barlow@@)}
 @font-face{font-family:Impacta;src:url(data:font/woff2;base64,@@Impacta@@)}
@@ -67,6 +67,7 @@
  <canvas id="scene" aria-label="First-person escape from Cuenca’s New Cathedral"></canvas>
  <canvas id="hud"></canvas>
   <div id="cover" aria-hidden="true"></div>
+  <canvas id="balconyView" aria-label="Cuenca"></canvas>
   <div id="vignette" aria-hidden="true"></div>
   <section id="home" aria-label="Main menu">
    <div class="mast">
@@ -83,6 +84,7 @@
    <button id="quickWatch" class="watchlink"><i><svg><use href="#playIcon"/></svg></i> Watch run</button>
   </section>
   <div class="topright" id="utilities">
+    <button id="unframe" aria-label="View the storm"><svg><use href="#eyes"/></svg></button>
     <button id="volume" aria-label="Mute audio" title="Mute audio (M)"><svg><use href="#speaker"/></svg></button>
     <button id="screen" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
     <button id="language" title="Cambiar a español"><svg><use href="#globe"/></svg><span>EN</span></button>

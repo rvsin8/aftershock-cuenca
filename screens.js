@@ -1,13 +1,16 @@
 import {$,q,qa,clamp,icon,back,flag,keycap,two,relativeTime,mod} from './common.js'
 import {titles,levels,difficulties,courses,goalTime,feedbackText,bestRun} from './race.js'
 import {getRecord,keyName,padNames} from './preferences.js'
+import naveRain from './art/lluvia-nave.webp'
+import roofRain from './art/lluvia-cupulas.webp'
+import lineRain from './art/lluvia-linea.webp'
 import cathedral from './art/cathedral.webp'
 import cable from './art/cable.webp'
 import domes from './art/domes.webp'
 import {messages} from './language.js'
 import {routePlot} from './map-art.js'
 
-const images=[cathedral,domes,cable]
+const images=[cathedral,domes,cable],night=[naveRain,roofRain,lineRain]
 const span=(a,b='')=>'<span class="'+b+'">'+a+'</span>'
 const block=(a,b)=>'<div class="'+a+'">'+b+'</div>'
 const txt=(id,label,more='')=>'<button id="'+id+'" '+more+'>'+label+'</button>'
@@ -58,7 +61,7 @@ export function challenges(a){
      block('scorehead','<div id="routeRecord"></div><div id="personalGoal"></div>'))+
     '<div id="paths">'+courses.map((course,i)=>{
        return '<button class="route-card" data-route="'+i+'">'+
-         '<img alt="" src="'+images[i]+'">'+
+         '<img alt="" src="'+(p.storm?night:images)[i]+'">'+
          span('0'+(i+1),'routeNumber')+
          span('','r-tick')+
          span(span(name(i),'routeTitle')+span(

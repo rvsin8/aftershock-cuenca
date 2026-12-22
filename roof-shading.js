@@ -1,5 +1,73 @@
 import * as T from 'three'
 
+// The deck, the nave obstacles and the lamps are built at different times.
+// Share one uniform per world, including after a graphics context restore.
+const clocks=new WeakMap()
+export function weatherTime(node){
+ while(node.parent&&!node.isScene)node=node.parent
+ if(!clocks.has(node))clocks.set(node,{value:-1})
+ return clocks.get(node)
+}
+
+// A world-anchored patchwork of shallow films. One contracting intensity
+// envelope per cell keeps raindrops distinct and away from cell borders.
+export const wetFilm=`
+ uniform float stormTime;
+ vec2 filmAt(vec2 p){
+   vec2 rippleGrid=p*1.72;
+   vec2 footprint=fwidth(rippleGrid);
+   vec2 v=fract(rippleGrid);
+   vec3 q=fract(floor(rippleGrid).xyx*vec3(.1639,.1147,.1913));
+   q+=dot(q,q.yxz+33.33);
+   vec3 randDrop=fract((q.xxy+q.yzz)*q.zyx);
+   float age=fract(stormTime*(1.37+.94*randDrop.z)+randDrop.x*13.1);
+   vec2 centre=.5+.44*(randDrop.xy-.5);
+   float d=length(v-centre)-age*.274;
+   float w=.012+.57*max(footprint.x,footprint.y);
+   float ring=(1.-smoothstep(.0,w,abs(d)))*(.012/w)*(1.-age);
+   float fold=sin(2.18*p.x+.81*p.y+1.6*sin(3.7*p.y+1.12*p.x));
+   float valley=.5+.21*fold+.22*sin(4.33*p.y-2.13*p.x)+.07*sin(23.3*p.x+14.16*p.y);
+   return vec2(smoothstep(.27,.71,valley),ring);
+ }`
+
+// Keep the dry, marked obstacles readable inside the cathedral, then catch
+// sky and window light on the upper faces of outdoor wood and iron.
+export function wetCourse(material,owner,ground=false){
+ const time=weatherTime(owner)
+ const setup=material.onBeforeCompile,key=material.customProgramCacheKey()
+ material.customProgramCacheKey=()=>key+(ground?'-nave-wet':'-roof-wet')
+ material.onBeforeCompile=function(s,r){
+   setup.call(this,s,r)
+   s.uniforms.stormTime=time
+   s.fragmentShader=wetFilm+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(stormTime>=0.){
+      vec3 nWeather=(vec4(normal,0.)*viewMatrix).xyz;
+      vec3 sight=(vec4(vViewPosition,0.)*viewMatrix).xyz;
+      vec3 hitPoint=cameraPosition-sight;
+      vec3 eye=normalize(sight);
+      vec3 ray=reflect(-eye,nWeather);
+      vec3 pigment=diffuseColor.rgb;
+      float gold=smoothstep(.22,.52,pigment.r)*smoothstep(.044,.17,pigment.g-pigment.b);
+      gold*=smoothstep(.06,.24,pigment.r-pigment.g);
+      float outside=${ground?'smoothstep(63.8,66.1,-hitPoint.z)':'1.'};
+      float crown=smoothstep(-.04,.76,nWeather.y);
+      float edge=1.-clamp(dot(nWeather,eye),.0,1.);
+      vec2 film=filmAt(hitPoint.xz);
+      float water=outside*(.29+.71*crown)*(.41+.59*film.x);
+      float skyLight=smoothstep(-.07,.32,ray.y)*(.036+.22*edge*edge);
+      float rim=pow(max(0.,dot(ray,vec3(.696,.298,-.653))),30.);
+      float red=pow(max(0.,dot(ray,vec3(-.480,.137,.866))),40.);
+      vec3 sheen=vec3(.16,.62,1.)*(skyLight+.54*rim+.27*film.y*crown);
+      sheen+=vec3(.97,.173,.064)*(.49*red+.059*edge*edge);
+      outgoingLight*=1.-.15*water;
+      outgoingLight+=water*sheen;
+      outgoingLight+=pigment*(vec3(.183,.144,.112)+gold*vec3(.87,.747,.366));
+    }
+    #include <opaque_fragment>`)
+ }
+ material.needsUpdate=true
+}
+
 // Sun visibility for the static roof sub-assembly. The image is an
 // orthographic depth buffer in ground coordinates, oriented along the same
 // key as the baked city. It never changes after the first roof frame. A
@@ -88,8 +156,9 @@ export function daylight(root,skin,compact=false){
        float occlusion=mix(near,away,a.y);
        float coverage=max(fwidth(cell.x),fwidth(cell.y));
        occlusion*=1.-smoothstep(2.,9.,coverage);
-       reflectedLight.directDiffuse*=1.-.884*occlusion;
+       reflectedLight.directDiffuse*=1.-(stormTime>=0.?.22:.884)*occlusion;
        reflectedLight.indirectDiffuse*=mix(vec3(1),vec3(.83,.87,.963),occlusion);
     `)
  }
+ wetCourse(skin.solid,root)
 }

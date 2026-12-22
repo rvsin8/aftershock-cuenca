@@ -1,3 +1,4 @@
+import {opening} from './storm/opening.js'
 import {bindMenu,messages} from './language.js'
 import {$,q,qa,icon,keycap,tick,clamp,toast,flag,transition} from './common.js'
 import {mark,swatch} from './brand.js'
@@ -21,7 +22,7 @@ const keys=Object.create(null)
 const panels=['home','overlay','missions','guide','settingsPage','routePage','streets','atlas','journal','camera','look','boot']
 const aliases={walk:'streets',gallery:'look'}
 let view='',race=null,paused=false,controlTop=1,progress=0,session=0,loaded,failMessage,walkSession=false
-let ui,roam,tour,config,routes,d,perf,fx
+let lookout,ui,roam,tour,config,routes,d,perf,fx
 let menuChoice='play',frozenView=null
 let safe={}
 const getMode=()=>view
@@ -41,8 +42,9 @@ function focusRoot(){
 }
 function save(key){
   persist(p)
+  if(key==='storm'||key==='reset')document.body.dataset.weather=p.storm?'storm':'clear'
   if(key==='lang'||key==='reset')language()
-  if(['reset','muted','music','effects'].includes(key)){
+  if(['storm','reset','muted','music','effects'].includes(key)){
     fx.apply();icons()
     tour?.mute?.()
     const b=$('opt-muted')
@@ -68,6 +70,7 @@ function language(){
   const es=p.lang==='es'
   document.documentElement.lang=es?'es-EC':'en'
   updateMenu(p.lang)
+  lookout?.help()
   const btn=$('language')
   q('span',btn).textContent=es?'ES':'EN'
   btn.title=es?'Switch to English':'Cambiar a español'
@@ -112,6 +115,7 @@ function mode(next){
   if(view==='walk'||view==='camera')roam?.unfocus(next)
   ui.reset();clearKeys()
   view=next
+  lookout?.change(next)
   document.body.dataset.mode=view
   const panel=aliases[view]||view
   for(const id of panels)$(id).hidden=id!==panel
@@ -346,6 +350,7 @@ function back(){
 }
 const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'run',ArrowDown:'slide'}
 function key(e){
+ if(lookout.key(e))return
  const code=e.code
  if(e.metaKey||e.altKey||e.ctrlKey&&!code.startsWith('Control'))return
  if(config.waiting){if(!e.repeat)config.bind(code);e.preventDefault();return}
@@ -402,6 +407,7 @@ function release(e){
  if(direction[e.code])keys[direction[e.code]]=false
 }
 function pad(name,pressed,stick){
+ if(lookout.shown){if(pressed)lookout.exit();return}
  if(view==='gallery'&&!$('contactSheet').open){tour.pad?.(name,pressed,ui.axis);return}
  if(['play','walk','camera'].includes(view)){
    if(name==='start'&&pressed)return view==='camera'?roam.back():pause()
@@ -501,6 +507,7 @@ function play(dt){
  if(was!==m.status)touch()
  for(const event of race.eventList())pulse(event.name)
  const pose=race.pose(p,innerWidth/innerHeight)
+ fx.weather(pose)
  d.draw(pose)
  repaintHud()
  if(m.end>(m.status==='win'?1.35:.76))finished()
@@ -542,7 +549,9 @@ function init3D(){
 function boot(){
  d=display($('scene'),{progress:progressBar,fail:failure,restore,edges:()=>p.edges})
  perf=qualityController(d,p)
+ document.body.dataset.weather=p.storm?'storm':'clear'
  fx=gameSound(p)
+ lookout=opening(p,loc,getMode)
  ui=a.ui=navigatorUI({getMode,focusRoot,activity:device,feedback:fx.cue,onPress:pad,lost:pause})
  config=configuration(a)
  routes=challenges(a)

@@ -1,4 +1,4 @@
-# Aftershock · Cuenca 3.0.0
+# Aftershock · Cuenca 3.0.0 · Bajo la lluvia preview
 
 ## Credits and geographic data
 
@@ -17,3 +17,5 @@ Full notices for Three.js, Barlow, Barlow Condensed and the build tool esbuild a
 ## Original game material
 
 The 3D models and animations are constructed in code. Runtime artwork includes generated cover, sky and fictional character imagery and in-engine views. Music and sound effects were synthesized for the game. The third-party licenses do not grant rights to the original code, artwork or music. This package makes no additional license grant for that material.
+
+The rainy balcony, character, storefronts, vehicle geometry and ambient sounds were constructed in code for this preview. The four lluvia images in the art folder are frames rendered from the game. No frames, audio or models from the reference video are bundled.

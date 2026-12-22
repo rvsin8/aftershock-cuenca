@@ -1,3 +1,4 @@
+import {sound as rainSound} from './storm/sound.js'
 import {warmSound,soundtrack} from './sound.js'
 import {createSoundscape,prepareSoundscape} from './soundscape.js'
 import high from './music/high.mp3'
@@ -26,6 +27,12 @@ async function decodeSource(ctx,url){
 const later=task=>(window.requestIdleCallback||((fn)=>setTimeout(fn,100)))(task,{timeout:2600})
 
 export function gameSound(p){
+  let air,rainLevel=0
+  function rainVolume(){
+    if(!ctx||!air)return
+    const vol=mode==='home'?1.12:mode==='missions'?.36:mode==='play'&&p.storm?rainLevel:0
+    air.gain.setTargetAtTime(effects()*vol,ctx.currentTime,.12)
+  }
   let ctx,ambience,foley,routeMix,mode='home'
   let cached,wanted,race,track,tail
   const loading=new Map()
@@ -45,6 +52,8 @@ export function gameSound(p){
         routeMix=ctx.createGain()
         routeMix.gain.value=.58*music()
         routeMix.connect(ctx.destination)
+        air=ctx.createGain();air.gain.value=0;air.connect(ctx.destination)
+        later(()=>{try{rainSound(ctx,air)}catch{}})
         ambience=createSoundscape(ctx)
         ambience.mode(mode)
         if(race){
@@ -61,6 +70,7 @@ export function gameSound(p){
   function cue(s){ambience?.cue(s)}
   function apply(){
     if(!ctx)return
+    rainVolume()
     ambience.volume(music(),effects())
     routeMix.gain.setTargetAtTime(.58*music(),ctx.currentTime,.022)
     foley?.level(effects()*.96)
@@ -166,9 +176,14 @@ export function gameSound(p){
   function scene(next){
     if(!race&&next==='walk'){wanted=0;cached=null}
     mode=next
+    rainVolume()
     ambience?.mode(next)
   }
   function update(pose){ambience?.update(pose)}
+  function weather(pose){
+    const v=pose.exterior||pose.d>62?.66:.117
+    if(rainLevel!==v){rainLevel=v;rainVolume()}
+  }
   function visibility(){
     if(!ctx)return
     if(document.hidden)ctx.suspend().catch(()=>{})
@@ -180,5 +195,5 @@ export function gameSound(p){
   // gesture is needed. The game may await this promise before the first run.
   const ready=warmSound()??Promise.resolve(true)
   later(prepareSoundscape)
-  return {scene,cue,apply,update,begin,stop,event,pause,unlock,prepareRoof,ready}
+  return {scene,cue,weather,apply,update,begin,stop,event,pause,unlock,prepareRoof,ready}
 }

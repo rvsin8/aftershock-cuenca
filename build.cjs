@@ -18,8 +18,9 @@ async function build(){
    token(family,bin('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+style+'.woff2'))
  }
  const scripts=await Promise.all(['game.js','render-thread.js'].map(p=>bundle(p)))
- let css=['style','gallery','panels','roam','controller','stamp'].map(n=>read(n+'.css')).join('\n')
+ let css=['style','gallery','panels','roam','controller','stamp','storm/title'].map(n=>read(n+'.css')).join('\n')
  token('STYLE',css)
+ token('LOOKOUT',bin('art/lluvia.jpg'))
  token('COVER',bin('art/rooftops.webp'))
  token('VERTICAL',bin('art/portrait.webp'))
  token('GAME',scripts[0].js)

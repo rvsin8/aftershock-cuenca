@@ -60,9 +60,9 @@ export function navigatorUI({getMode,focusRoot,activity,feedback,onPress,lost}){
        el.dispatchEvent(new CustomEvent('cycle',{detail:dir==='right'?1:-1}))
        return
     }
-    if(el.closest('.mainlinks')&&(dir==='down'||dir==='up')){
+    if(el.closest('.mainlinks')&&(dir==='down'||dir==='up'||el.closest('#menu'))){
        const siblings=[...el.parentElement.children].filter(visible)
-       return choose(siblings[mod(siblings.indexOf(el)+(dir==='down'?1:-1),siblings.length)])
+       return choose(siblings[mod(siblings.indexOf(el)+(['down','right'].includes(dir)?1:-1),siblings.length)])
     }
     // A scrolled grid can lie geometrically behind its fixed controls.
     // Traverse its rendered cells first and leave only at the boundary.

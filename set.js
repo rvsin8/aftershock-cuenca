@@ -54,5 +54,5 @@ export function architecture(scene,progress){
    course.visible=!p.inspection||!!p.props
    road(p)
  }
- return {groups,road,town,parkland,distant,landmark,room,update}
+ return {groups,course,road,town,parkland,distant,landmark,room,update}
 }
