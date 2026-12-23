@@ -4,7 +4,7 @@
 
 ## Play offline
 
-[Download the standalone game](https://github.com/rvsin8/aftershock-cuenca/raw/refs/heads/main/Aftershock-Demo.html) (25.8 MB). Open the saved HTML in a desktop browser with WebGL 2 and hardware acceleration. The file includes the engine, art and music. Progress stays in the browser.
+[Download the standalone game](https://github.com/rvsin8/aftershock-cuenca/raw/refs/heads/main/Aftershock-Demo.html) (30.4 MB). Open the saved HTML in a desktop browser with WebGL 2 and hardware acceleration. The file includes the engine, art and music. Progress stays in the browser.
 
 Press **H** or select the eye icon on the title screen to watch the storm from the balcony. Move the pointer to look around. Press **H** again or click to return. On slower devices, the title screen may show a still until you open the scene.
 
