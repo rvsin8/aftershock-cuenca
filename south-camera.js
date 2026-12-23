@@ -1,6 +1,6 @@
 import {smooth,hurdles,path,ground,grade,speed,lead,pinnacleAt,pendulum,trolley} from './south-path.js'
 
-const {sin,cos,PI,exp,max}=Math
+const {sin,cos,PI,exp,max,min}=Math
 const mix=(a,b,t)=>a+(b-a)*t
 const arc=u=>{const v=4*u*(1-u);return v*(.66+.34*v)}
 
@@ -78,8 +78,10 @@ export function camera(m,shake){
       p.pitch+=.21*smooth(11,3,target-d)
       if(air>=0){
         const contact=target+(swing?.72:-.46)
-        const u=smooth(2.18,.07,contact-d)
-        p.grab=smooth(3,.16,contact-d)*.74;p.swinging=swing;p.zip=type==='zip'
+        // A late jump starts inside the reach. Begin from the running pose.
+        const rise=smooth(0,.92,air*speed/(max(0,contact-d)+air*speed+1e-6))
+        const u=min(rise,smooth(2.18,.07,contact-d))
+        p.grab=min(rise,smooth(3,.16,contact-d))*.74;p.swinging=swing;p.zip=type==='zip'
         p.y=mix(p.y,ground(target)+(swing?2.83:-.1),u)
         p.pitch=mix(p.pitch,swing?.285:.085,u)
         p.fov=mix(p.fov,70+(swing?4:-2)*shake,u)

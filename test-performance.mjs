@@ -34,6 +34,18 @@ for(const [rate,limit] of [[60,30],[120,60],[120,30],[144,60],[90,90],[240,120]]
  assert(Math.abs(sample(rate,rate*10)-limit*10)<=1)
 }
 p.limit=0
+// The countdown after a pause draws nothing. Its idle frames must not raise
+// the resolution that a struggling device settled on.
+controller.reset('play')
+sample(30,300)
+const settled=d.width
+assert(settled<1920)
+controller.reset('play')
+for(let i=0;i<268;i++)controller.frame(now+=1000/144,false)
+assert.equal(d.width,settled)
+sample(60,650)
+assert.equal(d.width,1920)
+p.limit=0
 d.stats.slow=true
 controller.reset('play')
 const budget=d.width*d.height

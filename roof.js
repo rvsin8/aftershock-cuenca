@@ -195,8 +195,10 @@ export class RoofMission{
        p.pitch+=.21*smooth(11,3,target-d)
        if(air>=0){
          const contact=target+(swing?.72:-.46)
-         const u=smooth(2.18,.07,contact-d)
-         p.grab=smooth(3,.16,contact-d)*.74;p.swinging=swing
+         // A late jump starts inside the reach. Begin from the running pose.
+         const rise=smooth(0,.92,air*speed/(max(0,contact-d)+air*speed+1e-6))
+         const u=min(rise,smooth(2.18,.07,contact-d))
+         p.grab=min(rise,smooth(3,.16,contact-d))*.74;p.swinging=swing
          p.y=mix(p.y,ground(target)+(swing?2.83:-.1),u)
          p.pitch=mix(p.pitch,swing?.285:.085,u)
          p.fov=mix(p.fov,70+(swing?4:-2)*shake,u)

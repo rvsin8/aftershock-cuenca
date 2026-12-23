@@ -7,7 +7,7 @@ import {qualityController} from './performance.js'
 import {gameSound} from './audio.js'
 import {gallery} from './gallery.js'
 import {load,persist,keyName} from './preferences.js'
-import {navigatorUI} from './controls.js'
+import {heldKeys,navigatorUI} from './controls.js'
 import {Race,titles,courses} from './race.js'
 import {hud} from './hud.js'
 import {challenges} from './screens.js'
@@ -22,7 +22,7 @@ const keys=Object.create(null)
 const panels=['home','overlay','missions','guide','settingsPage','routePage','streets','atlas','journal','camera','look','boot']
 const aliases={walk:'streets',gallery:'look'}
 let view='',race=null,paused=false,controlTop=1,progress=0,session=0,loaded,failMessage,walkSession=false
-let lookout,ui,roam,tour,config,routes,d,perf,fx
+let held,lookout,ui,roam,tour,config,routes,d,perf,fx
 let menuChoice='play',frozenView=null
 let safe={}
 const getMode=()=>view
@@ -94,6 +94,13 @@ function clearKeys(){
   for(const k in keys)delete keys[k]
   for(const button of qa('#touch button'))button.classList.remove('down')
 }
+// Only steering carries over. A held jump, grab or slide needs a new press.
+function holdKeys(){
+  for(const code of held){
+    const name=direction[code]||actionCode(code)
+    if(['run','left','right'].includes(name))keys[name]=true
+  }
+}
 function touch(){
   const m=race?.m
   $('pauseBtn').hidden=view!=='play'||stopped()
@@ -115,6 +122,7 @@ function mode(next){
   if(view==='walk'||view==='camera')roam?.unfocus(next)
   ui.reset();clearKeys()
   view=next
+  if(next==='play')holdKeys()
   lookout?.change(next)
   document.body.dataset.mode=view
   const panel=aliases[view]||view
@@ -518,7 +526,8 @@ function frame(now){
  ui.poll(now)
  if(view!=='walk')fx.update()
  if(!['play','walk','camera','gallery'].includes(view)||d.busy())return
- const dt=perf.frame(now)
+ // The countdown holds one still picture, so its frames cost nothing to draw.
+ const dt=perf.frame(now,view!=='play'||!(race.countIn>0))
  if(dt<0)return
  if(view==='play')play(dt)
  else if(view==='gallery'){
@@ -552,6 +561,7 @@ function boot(){
  document.body.dataset.weather=p.storm?'storm':'clear'
  fx=gameSound(p)
  lookout=opening(p,loc,getMode)
+ held=heldKeys()
  ui=a.ui=navigatorUI({getMode,focusRoot,activity:device,feedback:fx.cue,onPress:pad,lost:pause})
  config=configuration(a)
  routes=challenges(a)

@@ -161,7 +161,10 @@ export class Mission{
         // The eye, hands and horizontal rail then meet in the same frame.
         const bar=p.swinging?swingMotion(0):null
         const contact=bar?bar.s-.42:next[0]-.46
-        const u=smooth(2.1,.08,contact-d)
+        // A late jump starts inside that range. Begin from the running pose.
+        const rise=smooth(0,.92,air*speed/(max(0,contact-d)+air*speed+1e-6))
+        const u=min(rise,smooth(2.1,.08,contact-d))
+        p.grab=min(p.grab,.73*rise)
         p.y+=((bar?bar.height-.39:high-.1)-p.y)*u
         p.pitch+=((bar?.29:.085)-p.pitch)*u
         p.fov+=((bar?74:68)-p.fov)*u
