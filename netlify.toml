@@ -1,0 +1,13 @@
+# Publishes the standalone game as a static page. No server, database or functions.
+[build]
+  command = "npm run build && mkdir -p dist && cp Aftershock-Demo.html dist/index.html"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
