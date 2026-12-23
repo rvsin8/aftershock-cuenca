@@ -3,6 +3,17 @@ const menuKeys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right
 const axisKeys=['left','right','up','down']
 const actions=['a','b','x','y','lb','rb','lt','rt','select','start','ls','rs','up','down','left','right']
 export const visible=node=>!!(node&&!node.disabled&&node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden')
+// Remember which keys are physically down. A key held through a crash, a
+// pause or the loading screen sends no new keydown when play starts again.
+export function heldKeys(){
+  const down=new Set()
+  document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.altKey)down.add(e.code)},true)
+  // macOS omits the keyup of any key released while Command is down.
+  document.addEventListener('keyup',e=>{if(e.key==='Meta')down.clear();else down.delete(e.code)},true)
+  addEventListener('blur',()=>down.clear())
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)down.clear()})
+  return down
+}
 export function navigatorUI({getMode,focusRoot,activity,feedback,onPress,lost}){
   let kind=matchMedia('(pointer:coarse)').matches?'touch':'keys'
   let focus=null,active=null

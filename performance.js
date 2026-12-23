@@ -36,7 +36,7 @@ export function qualityController(d,p){
     stats.textContent=''
     resolution()
   }
-  function frame(now){
+  function frame(now,drawn=true){
     if(p.limit&&now<frameDeadline-.85)return -1
     if(p.limit){
       const period=1000/p.limit
@@ -45,7 +45,7 @@ export function qualityController(d,p){
     }
     if(!last){last=now;return 0}
     const elapsed=Math.max(0,now-last);last=now
-    if(shown()&&elapsed>0){
+    if(drawn&&shown()&&elapsed>0){
        age+=elapsed;total++;samples++
        if(p.frameTime&&age>550){
           stats.textContent=Math.round(total*1000/age)+' FPS  ·  '+d.width+' × '+d.height
