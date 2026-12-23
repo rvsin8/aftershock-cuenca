@@ -5,18 +5,19 @@ import {quakes,swings,path,grade,clamp,smooth} from './roof-path.js'
 // Fragments of slate, copper and fired brick thrown from either edge of
 // the catwalk. Simulation is analytical so scrubbing a replay and jumping
 // back to a checkpoint never leaves a cloud or a bouncing brick behind.
-export function fragments(root){
+export function fragments(root,material,geometry){
  const r=random(93821)
  const {min,sin,cos,sqrt,exp}=Math
- const chip=new T.IcosahedronGeometry(.643)
+ const chip=geometry||new T.IcosahedronGeometry(.643)
  const points=chip.attributes.position
- for(let i=0;i<points.count;i++){
+ if(geometry)chip.scale(.7,.7,.7)
+ else for(let i=0;i<points.count;i++){
     const x=points.getX(i),y=points.getY(i),z=points.getZ(i)
     const scale=.8+.26*sin(7*x+3*y+8*z)
     points.setXYZ(i,(x+y*.235)*scale,y*scale,z*scale)
  }
- chip.computeVertexNormals()
- const debris=new T.InstancedMesh(chip,new T.MeshLambertMaterial(),232)
+ if(!geometry)chip.computeVertexNormals()
+ const debris=new T.InstancedMesh(chip,material||new T.MeshLambertMaterial(),232)
  debris.instanceMatrix.setUsage(T.DynamicDrawUsage)
  debris.frustumCulled=false;debris.name='Ceramic spalls and falling plaster'
  root.add(debris)

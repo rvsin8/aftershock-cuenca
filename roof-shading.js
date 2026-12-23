@@ -68,6 +68,65 @@ export function wetCourse(material,owner,ground=false){
  material.needsUpdate=true
 }
 
+// Scanned relief in red and green, roughness in blue. Rain fills the low
+// grain first, which darkens the fibre and tightens its highlight.
+const scanned=`
+   vec3 relief=texture2D(normalMap,vNormalMapUv).xyz;
+   vec2 slope=(relief.xy*2.-1.)*1.15;
+   vec3 flatNormal=normal;
+   normal=normalize(tbn*vec3(slope,sqrt(max(.05,1.-dot(slope,slope)))));
+   roughnessFactor=relief.z;
+   vec3 deckNormal=(vec4(normal,0.)*viewMatrix).xyz;
+   vec3 deckPoint=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+   // Rows 0 to 768 of the left half are the six timber boards.
+   float timber=step(vMapUv.x,.5)*step(.625,vMapUv.y);
+   vec2 film=vec2(0.);
+   float soaked=0.;
+   if(stormTime>=0.){
+     film=filmAt(deckPoint.xz);
+     float level=smoothstep(.35,.95,deckNormal.y)*(1.-.45*timber);
+     soaked=level*smoothstep(.10,1.05,film.x+.75*(.72-relief.z));
+     roughnessFactor*=mix(.80,.36,soaked);
+     diffuseColor.rgb*=mix(.92,.66,soaked);
+     normal=normalize(mix(normal,flatNormal,.5*soaked));
+   }
+   // Fade slopes that are smaller than a pixel into a broader highlight.
+   vec3 spread=fwidth(normal);
+   roughnessFactor=clamp(sqrt(roughnessFactor*roughnessFactor+min(.22,.5*dot(spread,spread))),.12,1.);
+`
+function wetDeck(material,owner){
+ const time=weatherTime(owner)
+ const setup=material.onBeforeCompile,key=material.customProgramCacheKey()
+ material.customProgramCacheKey=()=>key+'-roof-scan'
+ material.onBeforeCompile=function(s,r){
+   setup.call(this,s,r)
+   s.uniforms.stormTime=time
+   s.fragmentShader=wetFilm+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(stormTime>=0.){
+      vec3 eye=normalize((vec4(vViewPosition,0.)*viewMatrix).xyz);
+      vec3 n=(vec4(normal,0.)*viewMatrix).xyz;
+      vec3 ray=reflect(-eye,n);
+      float edge=1.-clamp(dot(n,eye),0.,1.);
+      float gloss=1.-roughnessFactor;
+      float fresnel=.026+(max(gloss,.026)-.026)*pow(edge,5.);
+      // Overcast dome over a lit town: dim above, warmer at the skyline.
+      vec3 dome=mix(vec3(.31,.44,.60),vec3(.13,.23,.38),smoothstep(.02,.75,ray.y));
+      dome+=vec3(.52,.27,.11)*exp(-9.*abs(ray.y-.05));
+      dome*=smoothstep(-.22,.10,ray.y);
+      float moon=pow(max(0.,dot(ray,vec3(.696,.298,-.653))),mix(9.,64.,gloss*gloss));
+      vec3 pigment=diffuseColor.rgb;
+      // Enamel markings stay legible. Bare timber gets no boost.
+      float paint=smoothstep(.22,.52,pigment.r)*smoothstep(.044,.17,pigment.g-pigment.b)
+        *smoothstep(.06,.24,pigment.r-pigment.g)*(1.-timber);
+      outgoingLight+=dome*(fresnel*.95+.012*gloss*gloss)+vec3(.62,.76,1.)*moon*(.05+.30*fresnel+.22*soaked*gloss);
+      outgoingLight+=vec3(.13,.21,.29)*film.y*soaked*(1.-.72*timber);
+      outgoingLight+=pigment*(mix(vec3(.30,.255,.225),vec3(.46,.385,.32),timber)*(.70+.30*n.y)+paint*vec3(.70,.55,.25));
+    }
+    #include <opaque_fragment>`)
+ }
+ material.needsUpdate=true
+}
+
 // Sun visibility for the static roof sub-assembly. The image is an
 // orthographic depth buffer in ground coordinates, oriented along the same
 // key as the baked city. It never changes after the first roof frame. A
@@ -129,6 +188,7 @@ export function daylight(root,skin,compact=false){
  }
  const tex=new T.DataTexture(pixels,w,h,T.RedFormat)
  tex.needsUpdate=true
+ const relief=!!skin.solid.normalMap
  skin.solid.onBeforeCompile=shader=>{
     shader.uniforms.scaffoldSun={value:tex}
     shader.uniforms.scaffoldDensity={value:density}
@@ -156,9 +216,12 @@ export function daylight(root,skin,compact=false){
        float occlusion=mix(near,away,a.y);
        float coverage=max(fwidth(cell.x),fwidth(cell.y));
        occlusion*=1.-smoothstep(2.,9.,coverage);
-       reflectedLight.directDiffuse*=1.-(stormTime>=0.?.22:.884)*occlusion;
-       reflectedLight.indirectDiffuse*=mix(vec3(1),vec3(.83,.87,.963),occlusion);
+       reflectedLight.directDiffuse*=1.-(stormTime>=0.?${relief?'.62':'.22'}:.884)*occlusion;
+       ${relief?'reflectedLight.directSpecular*=1.-.93*occlusion;':''}
+       reflectedLight.indirectDiffuse*=mix(vec3(1),stormTime>=0.&&${relief}?vec3(.60,.63,.70):vec3(.83,.87,.963),occlusion);
     `)
+    if(relief)shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',scanned)
  }
- wetCourse(skin.solid,root)
+ if(relief)wetDeck(skin.solid,root)
+ else wetCourse(skin.solid,root)
 }

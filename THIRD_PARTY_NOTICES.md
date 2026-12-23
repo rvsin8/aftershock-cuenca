@@ -14,8 +14,23 @@ Three.js is distributed under the MIT License. Barlow and Barlow Condensed are d
 
 Full notices for Three.js, Barlow, Barlow Condensed and the build tool esbuild are included in the licenses folder. Retain the notices and attribution when redistributing their respective components. The Open Database License applies to the geographic databases listed above.
 
+## Scanned surface materials
+
+The route above Santa Ana uses surface scans by [ambientCG](https://ambientcg.com), released under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) ([ambientCG license](https://docs.ambientcg.com/license/)). Attribution is not required and is given here for provenance.
+
+| Material | Used for | Obtained from |
+| --- | --- | --- |
+| [Wood092](https://ambientcg.com/a/Wood092) | Scaffold boards | [fps-asset-kit](https://github.com/petroulacl/fps-asset-kit) at a19b7458 |
+| [Concrete034](https://ambientcg.com/a/Concrete034) | Stone trim, mortar and brick faces | fps-asset-kit at a19b7458 |
+| [Metal063](https://ambientcg.com/a/Metal063) | Rails, posts and safety tread | fps-asset-kit at a19b7458 |
+| [Rock058](https://ambientcg.com/a/Rock058) | Garden stones, falling debris, wear | fps-asset-kit at a19b7458 |
+| [Ground037](https://ambientcg.com/a/Ground037) | Moss and bare soil in the gardens | fps-asset-kit at a19b7458 |
+| [Grass004](https://ambientcg.com/a/Grass004) | Lawns | [fps-buildings-env-kit](https://github.com/petroulacl/fps-buildings-env-kit) at 1dd8e932 |
+
+The files came from these public GitHub copies, which state the same source and license. They were not compared with the downloads on ambientcg.com. The maps in **art/descent** are derived from them by **bake/descent.py**: cropped, recolored, blended and packed. The leaf sheet in that folder contains no third-party image. The stone and grass models are generated in code.
+
 ## Original game material
 
-The 3D models and animations are constructed in code. Runtime artwork includes generated cover, sky and fictional character imagery and in-engine views. Music and sound effects were synthesized for the game. The third-party licenses do not grant rights to the original code, artwork or music. This package makes no additional license grant for that material.
+The 3D models and animations are constructed in code. Surface textures are original except for the scans listed above. Runtime artwork includes generated cover, sky and fictional character imagery and in-engine views. Music and sound effects were synthesized for the game. The third-party licenses do not grant rights to the original code, artwork or music. This package makes no additional license grant for that material.
 
 The rainy balcony, character, storefronts, vehicle geometry and ambient sounds were constructed in code for this preview. The four lluvia images in the art folder are frames rendered from the game. No frames, audio or models from the reference video are bundled.
