@@ -342,7 +342,12 @@ function illuminate(m,hour,field,kind,variants){
    }
    if(!this.defines?.CUENCA_DUSK)return
    shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>',
-     '#include <project_vertex>\n vCuenca=(modelMatrix*vec4(transformed,1.)).xyz*vec3(1.,1.,-1.);')
+     `#include <project_vertex>
+      vec4 cuencaPoint=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        cuencaPoint=instanceMatrix*cuencaPoint;
+      #endif
+      vCuenca=(modelMatrix*cuencaPoint).xyz*vec3(1.,1.,-1.);`)
    shader.fragmentShader=varying+also+'uniform float eveningTime; uniform highp sampler3D localLamps; uniform vec4 lightPlan;\n'+
      (panes?windowGlow+'\n':kind==='stained'?'uniform sampler2D roseGlass;\n':'')+
      shader.fragmentShader.replace('#include <opaque_fragment>',localLight.replace('INTERIOR',actor).replace('LIGHT_AO',factor).replace('WALL_RELIEF',relief?raised:'').replace('SPECIAL_LIGHT',emit[kind]||'')+'\n#include <opaque_fragment>')
@@ -464,7 +469,7 @@ function lamps(scene,set,hour,solar){
    root.traverse(o=>{
      const m=o.material
      if(o.isMesh&&(!people||o.isSkinnedMesh))meshes++
-     if(!m||known.has(m)||!o.isMesh||Array.isArray(m)||o.isInstancedMesh)return
+     if(!m||known.has(m)||!o.isMesh||Array.isArray(m)||(o.isInstancedMesh&&!o.userData.lamplit))return
      known.add(m)
      const inside=group==='room'
      if(m.isMeshBasicMaterial){

@@ -4,7 +4,7 @@
   "description": "Three first-person earthquake escapes, a stamp trail and a photography walk in central Cuenca, Ecuador.",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node test-sim.mjs && node test-performance.mjs && node test-roof.mjs && node test-south.mjs && node test-practice.mjs && node test-replay.mjs && node walkmesh-test.mjs && node test-sightseeing.mjs --all && node test-birding.mjs && node test-storm.mjs && node test-continuity.mjs"
+    "test": "node test-sim.mjs && node test-performance.mjs && node test-roof.mjs && node test-south.mjs && node test-practice.mjs && node test-replay.mjs && node walkmesh-test.mjs && node test-sightseeing.mjs --all && node test-birding.mjs && node test-storm.mjs && node test-continuity.mjs && node test-descent.mjs"
   },
   "type": "module",
   "dependencies": {

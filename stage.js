@@ -9,6 +9,7 @@ import {createEvening} from './evening.js'
 import {installWalkways} from './walkmesh-scene.js'
 import {createSouth} from './south-art.js'
 import {createRoof} from './roof-art.js'
+import {loadDescent,createDescent,gradeDescent} from './descent.js'
 
 export function additions(parts, {compact=false, optimizeScene=true}={}){
   const {scene,camera,set,renderer,fast}=parts
@@ -59,6 +60,12 @@ export function additions(parts, {compact=false, optimizeScene=true}={}){
   if(optimizeScene)packGeometry(set)
   const occlusion=optimizeScene?optimize(set,scene,renderer):null
   const evening=createEvening(parts)
+  // The scanned set is for desktop budgets. Any decode failure leaves the
+  // original drawn materials in place.
+  let maps=null,descent
+  const surfaces=compact?null:loadDescent(fast?1:Math.min(8,renderer.capabilities.getMaxAnisotropy()))
+    .then(m=>{descent=createDescent(scene,set,m,fast);maps=m})
+    .catch(e=>console.warn('Descent surfaces',e?.message||'decode failed'))
   let rain,life,birds,route,south,walk,lastZone=''
   const update=p=>{
      if(p.walk){
@@ -66,14 +73,16 @@ export function additions(parts, {compact=false, optimizeScene=true}={}){
        birds??=createHummingbirds(scene)
      }
      if(p.walk||p.south||p.francisco)walk??=installWalkways(scene)
-     if(p.roof)route??=createRoof(scene,{compact})
+     if(p.roof)route??=createRoof(scene,{compact,maps})
      if(p.south)south??=createSouth(scene,{compact,analytic:!renderer.getContext().getContextAttributes()?.antialias})
      walk?.(p)
      life?.(p)
      birds?.(p)
      route?.(p)
+     descent?.(p)
      south?.(p)
      evening(p)
+     if(descent)gradeDescent(scene,p)
      if(p.storm)rain??=squall(scene,compact||fast)
      rain?.(p)
      if(budget||fast){
@@ -82,6 +91,6 @@ export function additions(parts, {compact=false, optimizeScene=true}={}){
      }
      occlusion?.update(camera,p,p.quality||'ultra')
   }
-  update.ready=evening.ready
+  update.ready=Promise.all([evening.ready,surfaces])
   return update
 }

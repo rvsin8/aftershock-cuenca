@@ -3,7 +3,7 @@ import {random} from './route.js'
 
 // Canvas atlas for the entire roof kit. Drawn once, only the first time
 // this mission is entered. Patches are padded for grazing mip samples.
-export function swatches(){
+export function swatches(maps){
   const r=random(77405),c=document.createElement('canvas'),uv={}
   const N=c.width=c.height=2048
   const p=c.getContext('2d')
@@ -257,13 +257,26 @@ export function swatches(){
     for(let x=0;x<512;x+=128)poly([[x,0],[x+64,0],[x,192],[x-64,192]],'#f2ecd9')
     patina(512,192,410)
   })
+  // Scanned timber, brick, metal and stone share the drawn layout exactly.
+  // Signs, ironwork and markings below them remain the original artwork.
+  let relief
+  if(maps){
+    p.drawImage(maps.roofColor.image,0,0)
+    const s=document.createElement('canvas');s.width=s.height=N
+    const q=s.getContext('2d')
+    q.fillStyle='#8080a6';q.fillRect(0,0,N,N)
+    q.drawImage(maps.roofSlope.image,0,0)
+    relief=new T.CanvasTexture(s)
+    relief.anisotropy=4
+  }
   const atlas=new T.CanvasTexture(c)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
   const basic={map:atlas,vertexColors:true,side:T.DoubleSide}
   return {
     uv,
-    solid:new T.MeshLambertMaterial({...basic,alphaTest:.42}),
+    solid:relief?new T.MeshStandardMaterial({...basic,alphaTest:.42,normalMap:relief,roughness:1,metalness:0})
+      :new T.MeshLambertMaterial({...basic,alphaTest:.42}),
     shade:new T.MeshBasicMaterial({...basic,transparent:true,depthWrite:false,polygonOffset:true,
                               polygonOffsetFactor:-1,polygonOffsetUnits:-2,forceSinglePass:true})
   }
