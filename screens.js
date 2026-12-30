@@ -9,6 +9,7 @@ import cable from './art/cable.webp'
 import domes from './art/domes.webp'
 import {messages} from './language.js'
 import {routePlot} from './map-art.js'
+import {profileMarkup} from './route-profile.js'
 
 const images=[cathedral,domes,cable],night=[naveRain,roofRain,lineRain]
 const span=(a,b='')=>'<span class="'+b+'">'+a+'</span>'
@@ -37,6 +38,7 @@ export function challenges(a){
      loc('Leave Catedral Nueva and cross Parque Calderón as the ground gives way.','Sal de la Catedral Nueva y cruza el parque Calderón mientras el suelo se agrieta.'):
      loc('Cross the seminary rooftops and descend through the scaffolding to the park.','Cruza los tejados del seminario y baja por los andamios hasta el parque.')
    $('routeStory').textContent=tip
+   $('routeProfile').innerHTML=profileMarkup(c,p.lang)+span(loc('Game height','Altura del juego'),'route-profile-caption')
    $('routeRecord').innerHTML=icon('time')+span(loc('Best','Récord'))+line(get.best?relativeTime(get.best,p.lang)+' s':'—','')
    $('personalGoal').innerHTML=icon('medal')+span(loc('Gold','Oro'))+line(goalTime(n,p.pace)+' s','')
    $('watch').innerHTML=icon('playIcon')+(bestRun(n,p.pace,get)?loc('Watch best','Ver récord'):loc('Watch','Ver'))
@@ -67,7 +69,7 @@ export function challenges(a){
          span(span(name(i),'routeTitle')+span(
          course.length+' M '+'<i></i>'+course.hurdles.length+' '+loc('obstacles','obstáculos')+'<i></i>'+course.zones.length+' '+loc('sections','tramos'),'r-details'),'r-cap')+'</button>'
     }).join('')+'</div>'+
-    '<div class="route-story"><p id="routeStory"></p><button id="practice" class="plain">'+icon('mapIcon')+loc('Map & practice','Mapa y práctica')+'</button></div>'+
+    '<div class="route-story"><p id="routeStory"></p><div id="routeProfile" class="route-profile"></div><button id="practice" class="plain">'+icon('mapIcon')+loc('Map & practice','Mapa y práctica')+'</button></div>'+
     block('route-controls',
       block('level-controls','<div class="level-setting"><label id="levelLabel">'+loc('Difficulty','Dificultad')+'</label>'+
       '<div id="levelChoice">'+txt('levelBack',icon('left'),'aria-label="'+loc('Easier','Menor dificultad')+'"')+

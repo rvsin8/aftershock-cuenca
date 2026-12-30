@@ -406,3 +406,8 @@
  .planProgress{font-size:min(2vw,3.4vh)}
 }
 
+
+/* Actual game-relative surface silhouette. Keep existing story and map controls
+   clear on compact displays; this illustration is not route guidance. */
+.route-story .route-profile{flex:0 0 clamp(110px,14vw,176px);pointer-events:none;min-width:0}.route-story .route-profile svg{display:block;width:100%;height:auto}.route-story .route-profile-caption{display:block;font:clamp(11px,.82em,14px)/1.35 Barlow,sans-serif;color:#fff8e7;margin-top:3px;white-space:nowrap;letter-spacing:0;text-transform:none}
+@media(max-width:850px),(max-height:560px){.route-story .route-profile{display:none}}
