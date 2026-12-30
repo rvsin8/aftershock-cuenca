@@ -1,5 +1,11 @@
 # Route surface profiles — visual review candidate, December 29, 2026
 
+**December 30 release parity correction:** the current main had merged the source-only candidate without rebuilding its standalone. A clean Mac arm64 checkout at `40c12efe` installed the existing lockfile, rebuilt the actual offline game and passed all 13 existing npm test commands. The dated source-only review below is retained as the historical record; the subsequent release repair updates the standalone and its checksum. The source-level integration test now checks its meaningful route-profile contract rather than rejecting unrelated future screen/style changes. No physical device FPS, full human game playthrough or new deployment is claimed. Two consecutive rebuilt files have the same SHA-256 `7c0301898a5ceda00c533766e45ff8f5e56238eb25ad14dfa9e90b23f9013cef` (30,450,231 bytes). An isolated Mac headless Chrome loaded the actual standalone file and selected all three route cards; each showed a distinct visible profile and correct active selection. The race launch remained in boot after the bounded 12-second wait, with no uncaught JavaScript exception; rendered driving is **not** verified.
+
+![Actual rebuilt offline route menu, third route selected](visual/route-menu-dec30.png)
+
+*1280-pixel desktop headless Chrome, actual file entry; not a scene or performance capture.*
+
 **Source base:** `6221f1c74f84c53ad8cb9c036362b3271a5c68cc`. This branch is a deliberately separate, source-only visual review. It does **not** replace the tracked standalone downloadable game on main.
 
 ## Visual intent

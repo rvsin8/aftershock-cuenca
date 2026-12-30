@@ -30,7 +30,7 @@ npm run build
 npm test
 ```
 
-The build writes `Aftershock-Demo.html`. Run `sha256sum -c release.sha256` to verify the game and `sha256sum -c MANIFEST.sha256` to verify the source files. The release used Node.js 24.22.3 and npm 11.19.1 on Linux.
+The build writes `Aftershock-Demo.html`. Run `sha256sum -c release.sha256` to verify the game and `sha256sum -c MANIFEST.sha256` to verify the source files. The original preview used Node.js 24.22.3 and npm 11.19.1 on Linux. The current standalone was rebuilt and tested with the same locked packages on macOS arm64 using Node.js 22.23.4 and npm 10.9.9. See [release parity record](docs/ROUTE-PROFILE-VISUAL-REVIEW-DEC29.md). On macOS use `shasum -a 256 -c` in place of `sha256sum -c`.
 
 ## Credits and scope
 
